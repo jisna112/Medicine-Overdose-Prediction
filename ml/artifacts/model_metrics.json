@@ -1,0 +1,157 @@
+{
+  "model_version": "1.0.0-academic-synthetic",
+  "trained_at_utc": "2026-12-02T16:08:27.373422+00:00",
+  "selected_model": "Random Forest",
+  "dataset_summary": {
+    "path": "synthetic_overdose_dataset.csv",
+    "total_records": 3000,
+    "train_records": 2400,
+    "test_records": 600,
+    "missing_values_imputed": 90,
+    "class_distribution": {
+      "Low": 1316,
+      "Moderate": 698,
+      "High": 986
+    }
+  },
+  "model_comparison": [
+    {
+      "model_name": "Logistic Regression",
+      "cv_macro_f1_mean": 0.7833,
+      "cv_macro_f1_std": 0.0049,
+      "test_accuracy": 0.8,
+      "test_macro_f1": 0.7662,
+      "test_weighted_f1": 0.7965,
+      "test_precision_macro": 0.7693,
+      "test_recall_macro": 0.7645
+    },
+    {
+      "model_name": "Random Forest",
+      "cv_macro_f1_mean": 0.8243,
+      "cv_macro_f1_std": 0.0222,
+      "test_accuracy": 0.8767,
+      "test_macro_f1": 0.8499,
+      "test_weighted_f1": 0.8716,
+      "test_precision_macro": 0.8629,
+      "test_recall_macro": 0.8439
+    },
+    {
+      "model_name": "Gradient Boosting",
+      "cv_macro_f1_mean": 0.8268,
+      "cv_macro_f1_std": 0.0123,
+      "test_accuracy": 0.8667,
+      "test_macro_f1": 0.8408,
+      "test_weighted_f1": 0.8622,
+      "test_precision_macro": 0.8516,
+      "test_recall_macro": 0.8354
+    }
+  ],
+  "best_model_metrics": {
+    "labels": [
+      "Low",
+      "Moderate",
+      "High"
+    ],
+    "confusion_matrix": [
+      [
+        253,
+        10,
+        0
+      ],
+      [
+        32,
+        89,
+        19
+      ],
+      [
+        0,
+        13,
+        184
+      ]
+    ],
+    "classification_report": {
+      "Low": {
+        "precision": 0.887719298245614,
+        "recall": 0.9619771863117871,
+        "f1-score": 0.9233576642335767,
+        "support": 263.0
+      },
+      "Moderate": {
+        "precision": 0.7946428571428571,
+        "recall": 0.6357142857142857,
+        "f1-score": 0.7063492063492064,
+        "support": 140.0
+      },
+      "High": {
+        "precision": 0.9064039408866995,
+        "recall": 0.934010152284264,
+        "f1-score": 0.92,
+        "support": 197.0
+      },
+      "accuracy": 0.8766666666666667,
+      "macro avg": {
+        "precision": 0.8629220320917236,
+        "recall": 0.843900541436779,
+        "f1-score": 0.8499022901942611,
+        "support": 600.0
+      },
+      "weighted avg": {
+        "precision": 0.8721362529887938,
+        "recall": 0.8766666666666667,
+        "f1-score": 0.8716199243038659,
+        "support": 600.0
+      }
+    },
+    "top_feature_importances": [
+      {
+        "feature": "frequency_per_day",
+        "importance": 0.2182
+      },
+      {
+        "feature": "dose_per_kg",
+        "importance": 0.1656
+      },
+      {
+        "feature": "total_daily_dose_mg",
+        "importance": 0.1612
+      },
+      {
+        "feature": "dosage_mg",
+        "importance": 0.1181
+      },
+      {
+        "feature": "age",
+        "importance": 0.0399
+      },
+      {
+        "feature": "weight_kg",
+        "importance": 0.0376
+      },
+      {
+        "feature": "clinical_risk_flag_count",
+        "importance": 0.0286
+      },
+      {
+        "feature": "concurrent_medications_count",
+        "importance": 0.027
+      },
+      {
+        "feature": "medicine_category_Anticoagulant",
+        "importance": 0.0211
+      },
+      {
+        "feature": "duration_days",
+        "importance": 0.0203
+      },
+      {
+        "feature": "medicine_name_Warfarin",
+        "importance": 0.0198
+      },
+      {
+        "feature": "kidney_impairment",
+        "importance": 0.0123
+      }
+    ]
+  },
+  "disclaimer": "Academic demonstration model trained exclusively on synthetic data. Synthetic data does not produce clinically reliable predictions."
+}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">System Administration &amp; Statistics</h2>
+      <p class="text-secondary mb-0">Overview of users, prediction activity, and ML model performance.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'healthcare:admin_manage_patients' %}" class="btn btn-outline-primary">Manage Patients</a>
+      <a href="{% url 'healthcare:admin_manage_doctors' %}" class="btn btn-primary">Manage Doctors</a>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="small text-secondary">Total Users</div>
+        <div class="fs-3 fw-bold text-primary">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card stat-green p-3">
+        <div class="small text-secondary">Patients</div>
+        <div class="fs-3 fw-bold text-success">{{ stats.total_patients }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="small text-secondary">Doctors</div>
+        <div class="fs-3 fw-bold text-primary">{{ stats.total_doctors }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card stat-green p-3">
+        <div class="small text-secondary">Predictions</div>
+        <div class="fs-3 fw-bold text-dark">{{ stats.total_predictions }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card stat-red p-3">
+        <div class="small text-secondary">High Risk Alerts</div>
+        <div class="fs-3 fw-bold text-danger">{{ stats.high_risk_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="hc-card hc-stat-card stat-amber p-3">
+        <div class="small text-secondary">Pending Reviews</div>
+        <div class="fs-3 fw-bold text-warning">{{ stats.pending_consultations }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart text-primary me-2"></i>System Risk Tier Breakdown</h6>
+        </div>
+        <div class="p-3" style="height: 280px;">
+          <canvas id="adminRiskChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart text-success me-2"></i>Most Assessed Medicines</h6>
+        </div>
+        <div class="p-3" style="height: 280px;">
+          <canvas id="adminMedicineChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Predictions & Active ML Model Summary -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="hc-card">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0">Recent Prediction Activity</h6>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle hc-table mb-0">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Medicine</th>
+                <th>Daily Dose</th>
+                <th>Risk</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in recent_predictions %}
+                <tr>
+                  <td class="fw-semibold">{{ rec.patient.user.display_name }}</td>
+                  <td class="small">{{ rec.medicine_name }}</td>
+                  <td class="small">{{ rec.total_daily_dose_mg }} mg</td>
+                  <td>
+                    {% if rec.predicted_risk == 'High' %}
+                      <span class="risk-badge risk-high">High</span>
+                    {% elif rec.predicted_risk == 'Moderate' %}
+                      <span class="risk-badge risk-moderate">Moderate</span>
+                    {% else %}
+                      <span class="risk-badge risk-low">Low</span>
+                    {% endif %}
+                  </td>
+                  <td class="small text-muted">{{ rec.created_at|date:"M d, H:i" }}</td>
+                  <td><a href="{% url 'healthcare:prediction_detail' rec.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-secondary">No predictions recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card p-4 h-100">
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-cpu me-2"></i>Active ML Model Summary</h6>
+        <div class="small mb-2"><strong>Selected Classifier:</strong> {{ ml_metrics.selected_model }}</div>
+        <div class="small mb-2"><strong>Dataset Records:</strong> {{ ml_metrics.dataset_summary.total_records }} (Synthetic)</div>
+        <div class="small mb-3"><strong>Version:</strong> <code>{{ ml_metrics.model_version }}</code></div>
+        <a href="{% url 'healthcare:model_insights' %}" class="btn btn-outline-primary btn-sm w-100">
+          View Full Evaluation Metrics
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

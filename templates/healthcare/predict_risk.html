@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}New Risk Assessment | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="hc-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h3 class="fw-bold text-primary mb-1">Academic Overdose Risk Prediction</h3>
+            <p class="text-secondary small mb-0">Enter patient parameters and medication dosage details for Scikit-learn classification.</p>
+          </div>
+        </div>
+
+        <div id="clientValidationAlert" class="alert alert-danger d-none small"></div>
+
+        <form method="post" id="predictionForm" novalidate>
+          {% csrf_token %}
+          {% if form.errors %}
+            <div class="alert alert-danger small">Please review the form errors below.</div>
+          {% endif %}
+
+          <h6 class="text-uppercase text-primary fw-bold small mb-3 border-bottom pb-2">Patient Parameters</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ form.age.label }} *</label>
+              {{ form.age }}
+              {% if form.age.errors %}<div class="text-danger small">{{ form.age.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ form.weight_kg.label }} *</label>
+              {{ form.weight_kg }}
+              {% if form.weight_kg.errors %}<div class="text-danger small">{{ form.weight_kg.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">{{ form.concurrent_medications_count.label }}</label>
+              {{ form.concurrent_medications_count }}
+            </div>
+          </div>
+
+          <h6 class="text-uppercase text-success fw-bold small mb-3 border-bottom pb-2">Medication &amp; Dosage Inputs</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.medicine_name.label }} *</label>
+              {{ form.medicine_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between">
+                <span>{{ form.dosage_mg.label }} *</span>
+                <button type="button" id="btnFillTypicalDose" class="btn btn-link btn-sm p-0 text-decoration-none">
+                  Fill synthetic sample dose
+                </button>
+              </label>
+              {{ form.dosage_mg }}
+              {% if form.dosage_mg.errors %}<div class="text-danger small">{{ form.dosage_mg.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.frequency_per_day.label }} *</label>
+              {{ form.frequency_per_day }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">{{ form.duration_days.label }} *</label>
+              {{ form.duration_days }}
+            </div>
+          </div>
+
+          <h6 class="text-uppercase text-primary fw-bold small mb-3 border-bottom pb-2">Relevant Medical History</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-12 d-flex flex-wrap gap-4">
+              <div class="form-check">
+                {{ form.liver_impairment }}
+                <label class="form-check-label" for="{{ form.liver_impairment.id_for_label }}">{{ form.liver_impairment.label }}</label>
+              </div>
+              <div class="form-check">
+                {{ form.kidney_impairment }}
+                <label class="form-check-label" for="{{ form.kidney_impairment.id_for_label }}">{{ form.kidney_impairment.label }}</label>
+              </div>
+              <div class="form-check">
+                {{ form.alcohol_use }}
+                <label class="form-check-label" for="{{ form.alcohol_use.id_for_label }}">{{ form.alcohol_use.label }}</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">{{ form.medical_history_notes.label }}</label>
+              {{ form.medical_history_notes }}
+            </div>
+          </div>
+
+          <div class="alert alert-warning small mb-4">
+            <div class="form-check mb-0">
+              {{ form.acknowledge_disclaimer }}
+              <label class="form-check-label fw-semibold" for="{{ form.acknowledge_disclaimer.id_for_label }}">
+                {{ form.acknowledge_disclaimer.label }}
+              </label>
+            </div>
+            {% if form.acknowledge_disclaimer.errors %}<div class="text-danger mt-1">{{ form.acknowledge_disclaimer.errors }}</div>{% endif %}
+          </div>
+
+          <button type="submit" id="btnRunPrediction" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-cpu me-2"></i>Run Academic Overdose Risk Prediction
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Live Calculator & Safety Sidebar -->
+    <div class="col-lg-4">
+      <div class="hc-card p-4 mb-4">
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-calculator me-2"></i>Live Intake Calculator</h6>
+        <div class="hc-blue-box p-3 mb-3">
+          <div class="small text-secondary">Selected Category</div>
+          <div class="fw-bold" id="liveMedCategory">-</div>
+          <div class="small text-secondary mt-2">Synthetic Sample Single Dose</div>
+          <div class="fw-semibold" id="liveTypicalSingle">-</div>
+        </div>
+        <div class="hc-mint-box p-3">
+          <div class="small text-secondary">Calculated Total Daily Intake</div>
+          <div class="fs-5 fw-bold text-success" id="liveTotalDailyDose">0.00 mg/day</div>
+          <div class="small text-secondary mt-2">Weight-Normalized Intake</div>
+          <div class="fw-bold text-dark" id="liveDosePerKg">0.000 mg/kg/day</div>
+        </div>
+      </div>
+
+      <div class="hc-card p-4">
+        <h6 class="fw-bold text-danger mb-2"><i class="bi bi-shield-exclamation me-2"></i>Medical Disclaimer</h6>
+        <p class="small text-secondary mb-0">{{ disclaimer }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.MEDICINE_CATALOG_META = {{ catalog_json|safe }};
+</script>
+{% endblock %}

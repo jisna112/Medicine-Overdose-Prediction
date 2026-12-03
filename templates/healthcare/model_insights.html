@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}ML Model Insights | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">Machine Learning Model Evaluation &amp; Dataset Insights</h2>
+    <p class="text-secondary mb-0">
+      Transparent academic metrics for the Scikit-learn classification pipeline trained on synthetic demonstration data.
+    </p>
+  </div>
+
+  <div class="alert alert-warning shadow-sm mb-4">
+    <strong>Important Limitation:</strong> {{ metrics.disclaimer }}
+  </div>
+
+  <!-- Dataset & Active Model KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="small text-secondary">Selected Model</div>
+        <div class="fs-5 fw-bold text-primary">{{ metrics.selected_model }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="hc-card hc-stat-card stat-green p-3">
+        <div class="small text-secondary">Total Synthetic Records</div>
+        <div class="fs-4 fw-bold text-success">{{ metrics.dataset_summary.total_records }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="small text-secondary">Train / Test Split</div>
+        <div class="fs-5 fw-bold">{{ metrics.dataset_summary.train_records }} / {{ metrics.dataset_summary.test_records }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="hc-card hc-stat-card stat-amber p-3">
+        <div class="small text-secondary">Imputed Missing Cells</div>
+        <div class="fs-4 fw-bold text-warning">{{ metrics.dataset_summary.missing_values_imputed }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Comparison Table -->
+  <div class="hc-card mb-4">
+    <div class="hc-card-header">
+      <h6 class="fw-bold mb-0"><i class="bi bi-table text-primary me-2"></i>Classifier Comparison (5-Fold CV &amp; 20% Hold-out Test Set)</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle hc-table mb-0">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>CV Macro-F1 (Mean &plusmn; Std)</th>
+            <th>Test Accuracy</th>
+            <th>Test Macro-F1</th>
+            <th>Test Precision (Macro)</th>
+            <th>Test Recall (Macro)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in metrics.model_comparison %}
+            <tr {% if row.model_name == metrics.selected_model %}class="table-success"{% endif %}>
+              <td class="fw-semibold">
+                {{ row.model_name }}
+                {% if row.model_name == metrics.selected_model %}
+                  <span class="badge bg-success ms-1">Active</span>
+                {% endif %}
+              </td>
+              <td>{{ row.cv_macro_f1_mean }} &plusmn; {{ row.cv_macro_f1_std }}</td>
+              <td class="fw-bold">{{ row.test_accuracy }}</td>
+              <td class="fw-bold">{{ row.test_macro_f1 }}</td>
+              <td>{{ row.test_precision_macro }}</td>
+              <td>{{ row.test_recall_macro }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps text-success me-2"></i>Top Model Feature Importances</h6>
+        </div>
+        <div class="p-3" style="height: 330px;">
+          <canvas id="featureImportanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-grid-3x3 text-primary me-2"></i>Test Confusion Matrix (Low / Moderate / High)</h6>
+        </div>
+        <div class="p-4">
+          <table class="table table-bordered text-center align-middle mb-3">
+            <thead class="table-light">
+              <tr>
+                <th>Actual \ Predicted</th>
+                <th>Low</th>
+                <th>Moderate</th>
+                <th>High</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in metrics.best_model_metrics.confusion_matrix %}
+                <tr>
+                  <th class="table-light">
+                    {% if forloop.counter0 == 0 %}Low{% elif forloop.counter0 == 1 %}Moderate{% else %}High{% endif %}
+                  </th>
+                  {% for cell in row %}
+                    <td class="fw-semibold">{{ cell }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="small text-secondary">
+            Preprocessing includes median/mode imputation, <code>StandardScaler</code> on continuous dosage/weight features, and <code>OneHotEncoder</code> on medicine names and categories.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  $(function () {
+    var features = [
+      {% for item in metrics.best_model_metrics.top_feature_importances %}
+        { name: "{{ item.feature|escapejs }}", score: {{ item.importance }} },
+      {% endfor %}
+    ];
+    if (typeof Chart !== "undefined" && $("#featureImportanceChart").length && features.length) {
+      new Chart(document.getElementById("featureImportanceChart"), {
+        type: "bar",
+        data: {
+          labels: features.map(function (f) { return f.name; }),
+          datasets: [{
+            label: "Feature Importance",
+            data: features.map(function (f) { return f.score; }),
+            backgroundColor: "#198754",
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

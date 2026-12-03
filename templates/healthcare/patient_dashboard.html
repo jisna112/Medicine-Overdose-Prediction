@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Welcome, {{ user.display_name }}</h2>
+      <p class="text-secondary mb-0">View your stored medical profile, overdose risk assessments, and doctor feedback.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'healthcare:patient_profile_edit' %}" class="btn btn-outline-primary">
+        <i class="bi bi-pencil-square me-1"></i>Edit Profile
+      </a>
+      <a href="{% url 'healthcare:predict_risk' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Risk Assessment
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="text-secondary small">Total Assessments</div>
+        <div class="fs-3 fw-bold text-primary">{{ total_predictions }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-green p-3">
+        <div class="text-secondary small">Low Risk Results</div>
+        <div class="fs-3 fw-bold text-success">{{ risk_counts.Low }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-amber p-3">
+        <div class="text-secondary small">Moderate Risk Results</div>
+        <div class="fs-3 fw-bold text-warning">{{ risk_counts.Moderate }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-red p-3">
+        <div class="text-secondary small">High Risk Alerts</div>
+        <div class="fs-3 fw-bold text-danger">{{ risk_counts.High }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if latest_prediction and latest_prediction.predicted_risk == 'High' %}
+    <div class="alert alert-danger border-danger shadow-sm d-flex align-items-start gap-3 mb-4">
+      <i class="bi bi-exclamation-octagon-fill fs-3 mt-1"></i>
+      <div>
+        <h6 class="fw-bold mb-1">Recent High Risk Alert ({{ latest_prediction.medicine_name }})</h6>
+        <p class="mb-1 small">{{ latest_prediction.safety_alert_message }}</p>
+        <a href="{% url 'healthcare:prediction_detail' latest_prediction.id %}" class="btn btn-sm btn-danger mt-1">
+          Inspect Details &amp; Request Doctor Review
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Charts + Patient Info -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="hc-card h-100">
+        <div class="hc-card-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Patient Information</h6>
+          <a href="{% url 'healthcare:patient_profile_edit' %}" class="small">Update</a>
+        </div>
+        <div class="p-3 small">
+          <dl class="row mb-0">
+            <dt class="col-5 text-secondary">Age / Gender</dt>
+            <dd class="col-7">{{ patient.age }} yrs / {{ patient.gender }}</dd>
+            <dt class="col-5 text-secondary">Weight</dt>
+            <dd class="col-7">{{ patient.weight_kg }} kg</dd>
+            <dt class="col-5 text-secondary">Blood Group</dt>
+            <dd class="col-7">{{ patient.blood_group|default:"Not set" }}</dd>
+            <dt class="col-5 text-secondary">Allergies</dt>
+            <dd class="col-7">{{ patient.allergies|default:"None reported" }}</dd>
+            <dt class="col-5 text-secondary">History Flags</dt>
+            <dd class="col-7">
+              {% if patient.liver_disease %}<span class="badge bg-warning-subtle text-dark me-1">Liver</span>{% endif %}
+              {% if patient.kidney_disease %}<span class="badge bg-warning-subtle text-dark me-1">Kidney</span>{% endif %}
+              {% if patient.alcohol_use %}<span class="badge bg-info-subtle text-dark">Alcohol</span>{% endif %}
+              {% if not patient.liver_disease and not patient.kidney_disease and not patient.alcohol_use %}
+                <span class="text-muted">No flagged conditions</span>
+              {% endif %}
+            </dd>
+            <dt class="col-5 text-secondary">Chronic Conditions</dt>
+            <dd class="col-7 mb-0">{{ patient.chronic_conditions|default:"None reported" }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart text-success me-2"></i>Risk Distribution</h6>
+        </div>
+        <div class="p-3" style="height: 260px;">
+          <canvas id="patientRiskDoughnut"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart text-primary me-2"></i>Recent Probability Trend</h6>
+        </div>
+        <div class="p-3" style="height: 260px;">
+          <canvas id="patientTimelineChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prediction History & Doctor Consultations -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="hc-card">
+        <div class="hc-card-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Recent Prediction Records</h6>
+          <a href="{% url 'healthcare:patient_history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle hc-table mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Medicine</th>
+                <th>Daily Dose</th>
+                <th>Risk Tier</th>
+                <th>Confidence</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in predictions %}
+                <tr>
+                  <td class="small text-secondary">{{ rec.created_at|date:"M d, Y H:i" }}</td>
+                  <td>
+                    <div class="fw-semibold">{{ rec.medicine_name }}</div>
+                    <div class="small text-muted">{{ rec.medicine_category }}</div>
+                  </td>
+                  <td class="small">{{ rec.total_daily_dose_mg }} mg/day</td>
+                  <td>
+                    {% if rec.predicted_risk == 'High' %}
+                      <span class="risk-badge risk-high"><i class="bi bi-exclamation-octagon"></i>High</span>
+                    {% elif rec.predicted_risk == 'Moderate' %}
+                      <span class="risk-badge risk-moderate"><i class="bi bi-exclamation-triangle"></i>Moderate</span>
+                    {% else %}
+                      <span class="risk-badge risk-low"><i class="bi bi-check-circle"></i>Low</span>
+                    {% endif %}
+                  </td>
+                  <td class="fw-semibold">{{ rec.confidence_score }}%</td>
+                  <td>
+                    <a href="{% url 'healthcare:prediction_detail' rec.id %}" class="btn btn-sm btn-outline-primary">Details</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-secondary">
+                    No predictions recorded yet. Click <strong>New Risk Assessment</strong> to test the academic ML model.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-chat-left-text text-success me-2"></i>Doctor Consultation Feedback</h6>
+        </div>
+        <div class="p-3 d-grid gap-3">
+          {% for c in consultations %}
+            <div class="border rounded p-3 bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="small">{{ c.prediction_record.medicine_name }}</strong>
+                <span class="badge {% if c.status == 'Pending Review' %}bg-warning text-dark{% elif c.status == 'Follow-up Recommended' %}bg-danger{% else %}bg-success{% endif %}">
+                  {{ c.status }}
+                </span>
+              </div>
+              <div class="small text-muted mb-2">
+                {% if c.doctor %}Dr. {{ c.doctor.user.display_name }}{% else %}Awaiting doctor assignment{% endif %}
+              </div>
+              {% if c.doctor_comments %}
+                <p class="small mb-1"><strong>Comments:</strong> {{ c.doctor_comments }}</p>
+              {% endif %}
+              {% if c.recommendation_summary %}
+                <p class="small mb-0 text-primary"><strong>Recommendation:</strong> {{ c.recommendation_summary }}</p>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="text-secondary small text-center py-3">
+              No consultation requests submitted yet. Open any prediction record to request a doctor review.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

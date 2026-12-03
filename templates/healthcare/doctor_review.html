@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Doctor Review #{{ record.id }} | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Review Prediction #{{ record.id }}</h3>
+      <p class="text-secondary small mb-0">
+        Patient: <strong>{{ record.patient.user.display_name }}</strong> &middot; Medicine: <strong>{{ record.medicine_name }}</strong>
+      </p>
+    </div>
+    <a href="{% url 'healthcare:doctor_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Console</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="hc-card p-4 h-100">
+        <h6 class="fw-bold text-primary mb-3">Prediction Summary &amp; Explanation</h6>
+        <div class="mb-3">
+          {% if record.predicted_risk == 'High' %}
+            <span class="risk-badge risk-high">High Risk ({{ record.confidence_score }}%)</span>
+          {% elif record.predicted_risk == 'Moderate' %}
+            <span class="risk-badge risk-moderate">Moderate Risk ({{ record.confidence_score }}%)</span>
+          {% else %}
+            <span class="risk-badge risk-low">Low Risk ({{ record.confidence_score }}%)</span>
+          {% endif %}
+        </div>
+        <dl class="row small">
+          <dt class="col-5 text-secondary">Single / Daily Dose</dt>
+          <dd class="col-7">{{ record.dosage_mg }} mg &times; {{ record.frequency_per_day }}/day = <strong>{{ record.total_daily_dose_mg }} mg/day</strong></dd>
+          <dt class="col-5 text-secondary">Weight Normalized</dt>
+          <dd class="col-7">{{ record.dose_per_kg }} mg/kg/day (Weight: {{ record.weight_kg }} kg)</dd>
+          <dt class="col-5 text-secondary">Age / Duration</dt>
+          <dd class="col-7">{{ record.age }} yrs / {{ record.duration_days }} days</dd>
+          <dt class="col-5 text-secondary">Clinical Flags</dt>
+          <dd class="col-7">
+            Liver: {{ record.liver_impairment|yesno:"Yes,No" }} &middot;
+            Kidney: {{ record.kidney_impairment|yesno:"Yes,No" }} &middot;
+            Alcohol: {{ record.alcohol_use|yesno:"Yes,No" }}
+          </dd>
+        </dl>
+
+        <h6 class="fw-bold small text-uppercase text-secondary mt-3 mb-2">Model Contributing Factors</h6>
+        <ul class="list-group list-group-flush small">
+          {% for f in record.explanation_json %}
+            <li class="list-group-item px-0">
+              <strong>{{ f.factor }}</strong> ({{ f.impact }}): {{ f.detail }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="hc-card p-4 h-100">
+        <h6 class="fw-bold text-success mb-3">Doctor Comments &amp; Recommendations</h6>
+        <div class="alert alert-info small">
+          <i class="bi bi-info-circle me-1"></i>
+          {{ disclaimer }}
+        </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Review Status</label>
+            {{ form.status }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Doctor Comments *</label>
+            {{ form.doctor_comments }}
+            {% if form.doctor_comments.errors %}<div class="text-danger small">{{ form.doctor_comments.errors }}</div>{% endif %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Recommendations / Next Steps</label>
+            {{ form.recommendation_summary }}
+          </div>
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-check2-square me-2"></i>Save Doctor Review
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+age,weight_kg,medicine_name,dosage_mg,frequency_per_day,duration_days,concurrent_medications_count,liver_impairment,kidney_impairment,alcohol_use,notes
+32,68.0,Acetaminophen,500,2,5,0,0,0,0,Synthetic low-risk academic sample
+45,75.0,Ibuprofen,600,4,10,2,0,0,1,Synthetic moderate/elevated-risk academic sample
+70,58.0,Morphine,30,4,14,4,1,1,1,Synthetic high-risk academic sample
+28,80.0,Amoxicillin,500,3,7,0,0,0,0,Synthetic standard antibiotic academic sample
+65,62.0,Warfarin,10,2,21,5,1,0,1,Synthetic high-risk narrow-margin academic sample

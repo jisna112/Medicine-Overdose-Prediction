@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}MedGuard Academic | Medicine Overdose Risk Prediction System{% endblock %}
+
+{% block content %}
+<section class="hc-hero">
+  <div class="container">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 mb-3">
+          <i class="bi bi-mortarboard me-1"></i> Academic Machine Learning Demonstration
+        </span>
+        <h1 class="display-5 fw-bold text-dark mb-3">
+          Intelligent Medicine Overdose Risk Screening &amp; Review Portal
+        </h1>
+        <p class="lead text-secondary mb-4">
+          An end-to-end healthcare academic platform combining Python Scikit-learn classification,
+          Django &amp; MySQL persistence, interactive risk explanations, and doctor consultation workflows.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-person-plus me-2"></i>Register as Patient
+          </a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Patient Login
+          </a>
+          <a href="{% url 'accounts:doctor_login' %}" class="btn btn-outline-success btn-lg px-4">
+            <i class="bi bi-heart-pulse me-2"></i>Doctor Portal
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hc-card p-4">
+          <h5 class="fw-bold text-primary mb-3">
+            <i class="bi bi-shield-exclamation text-warning me-2"></i>Important Academic &amp; Safety Notice
+          </h5>
+          <ul class="list-unstyled mb-3 small text-secondary d-grid gap-2">
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Trained solely on a <strong>documented synthetic dataset</strong> (3,000 educational samples).</li>
+            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Displays <strong>Low, Moderate, and High</strong> academic risk tiers with transparent feature explanations.</li>
+            <li><i class="bi bi-exclamation-circle-fill text-danger me-2"></i><strong>Not a medical diagnostic tool:</strong> Synthetic data does not produce clinically reliable predictions.</li>
+            <li><i class="bi bi-exclamation-circle-fill text-danger me-2"></i><strong>Never change or take medication</strong> based only on a model prediction; consult a qualified clinician.</li>
+          </ul>
+          <div class="hc-mint-box p-3 small">
+            <strong>Three Integrated Portals:</strong> Patient Dashboard, Doctor Review Console, and System Admin Analytics.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="hc-card hc-card-hover p-4 h-100">
+        <div class="hc-icon-circle hc-icon-blue mb-3"><i class="bi bi-person-check"></i></div>
+        <h5 class="fw-bold">Patient Module</h5>
+        <p class="text-secondary small mb-0">
+          Secure registration, medical profile management, validated medicine dosage inputs, instant ML risk classification, and full prediction history charts.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="hc-card hc-card-hover p-4 h-100">
+        <div class="hc-icon-circle hc-icon-green mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
+        <h5 class="fw-bold">Doctor Review Module</h5>
+        <p class="text-secondary small mb-0">
+          Dedicated doctor portal to inspect patient histories, filter elevated risk predictions, and log clinical review comments and follow-up recommendations.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="hc-card hc-card-hover p-4 h-100">
+        <div class="hc-icon-circle hc-icon-amber mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+        <h5 class="fw-bold">Admin &amp; ML Analytics</h5>
+        <p class="text-secondary small mb-0">
+          Manage patient and doctor accounts, inspect live MySQL system statistics, and review Scikit-learn cross-validation metrics and feature importances.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

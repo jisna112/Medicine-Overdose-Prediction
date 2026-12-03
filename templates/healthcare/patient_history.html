@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Prediction History | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Prediction History</h3>
+      <p class="text-secondary small mb-0">Complete log of your academic overdose risk assessments.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="?risk=" class="btn btn-sm {% if not risk_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+      <a href="?risk=Low" class="btn btn-sm {% if risk_filter == 'Low' %}btn-success{% else %}btn-outline-success{% endif %}">Low</a>
+      <a href="?risk=Moderate" class="btn btn-sm {% if risk_filter == 'Moderate' %}btn-warning{% else %}btn-outline-warning{% endif %}">Moderate</a>
+      <a href="?risk=High" class="btn btn-sm {% if risk_filter == 'High' %}btn-danger{% else %}btn-outline-danger{% endif %}">High</a>
+    </div>
+  </div>
+
+  <div class="hc-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle hc-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Timestamp</th>
+            <th>Medicine</th>
+            <th>Dose x Freq</th>
+            <th>Daily Total</th>
+            <th>Duration</th>
+            <th>Predicted Risk</th>
+            <th>Confidence</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in predictions %}
+            <tr>
+              <td class="text-muted small">{{ rec.id }}</td>
+              <td class="small">{{ rec.created_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                <span class="fw-semibold">{{ rec.medicine_name }}</span>
+                <div class="small text-muted">{{ rec.medicine_category }}</div>
+              </td>
+              <td class="small">{{ rec.dosage_mg }} mg &times; {{ rec.frequency_per_day }}/day</td>
+              <td class="small fw-semibold">{{ rec.total_daily_dose_mg }} mg</td>
+              <td class="small">{{ rec.duration_days }} days</td>
+              <td>
+                {% if rec.predicted_risk == 'High' %}
+                  <span class="risk-badge risk-high">High</span>
+                {% elif rec.predicted_risk == 'Moderate' %}
+                  <span class="risk-badge risk-moderate">Moderate</span>
+                {% else %}
+                  <span class="risk-badge risk-low">Low</span>
+                {% endif %}
+              </td>
+              <td>{{ rec.confidence_score }}%</td>
+              <td>
+                <a href="{% url 'healthcare:prediction_detail' rec.id %}" class="btn btn-sm btn-outline-primary">View Report</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="text-center py-4 text-secondary">No matching prediction records found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

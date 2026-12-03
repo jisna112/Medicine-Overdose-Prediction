@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Manage Patients | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Manage Patients</h3>
+      <p class="text-secondary small mb-0">Inspect registered patient accounts and toggle account status.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <input type="text" id="liveTableSearch" class="form-control form-control-sm" placeholder="Quick filter table...">
+      <a href="{% url 'healthcare:admin_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Overview</a>
+    </div>
+  </div>
+
+  <div class="hc-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle hc-table mb-0">
+        <thead>
+          <tr>
+            <th>Name &amp; Username</th>
+            <th>Email</th>
+            <th>Age / Weight</th>
+            <th>Medical Flags</th>
+            <th>Predictions</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+            <tr class="filterable-row">
+              <td>
+                <div class="fw-semibold">{{ p.user.display_name }}</div>
+                <div class="small text-muted">@{{ p.user.username }}</div>
+              </td>
+              <td class="small">{{ p.user.email }}</td>
+              <td class="small">{{ p.age }} yrs / {{ p.weight_kg }} kg</td>
+              <td class="small">
+                {% if p.liver_disease %}<span class="badge bg-warning text-dark">Liver</span>{% endif %}
+                {% if p.kidney_disease %}<span class="badge bg-warning text-dark">Kidney</span>{% endif %}
+                {% if p.alcohol_use %}<span class="badge bg-info text-dark">Alcohol</span>{% endif %}
+                {% if not p.liver_disease and not p.kidney_disease and not p.alcohol_use %}None{% endif %}
+              </td>
+              <td><span class="badge bg-primary-subtle text-primary">{{ p.prediction_count }}</span></td>
+              <td>
+                {% if p.user.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" action="{% url 'healthcare:admin_toggle_user' p.user.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm {% if p.user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if p.user.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="text-center py-4 text-secondary">No patients registered.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

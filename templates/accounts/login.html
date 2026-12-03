@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ portal_title }} | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="hc-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="hc-icon-circle hc-icon-blue mb-3">
+            {% if expected_role == 'doctor' %}
+              <i class="bi bi-heart-pulse"></i>
+            {% elif expected_role == 'admin' %}
+              <i class="bi bi-shield-lock"></i>
+            {% else %}
+              <i class="bi bi-person-badge"></i>
+            {% endif %}
+          </div>
+          <h3 class="fw-bold mb-1">{{ portal_title }}</h3>
+          <p class="text-secondary small mb-0">Sign in with your registered credentials</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
+            {{ form.username }}
+          </div>
+          <div class="mb-4">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password</label>
+            {{ form.password }}
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+          </button>
+        </form>
+
+        <hr class="my-4">
+        <div class="d-flex justify-content-between small flex-wrap gap-2">
+          <a href="{% url 'accounts:register' %}">New Patient? Register here</a>
+          <div class="d-flex gap-2">
+            <a href="{% url 'accounts:login' %}">Patient</a> ·
+            <a href="{% url 'accounts:doctor_login' %}">Doctor</a> ·
+            <a href="{% url 'accounts:admin_login' %}">Admin</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

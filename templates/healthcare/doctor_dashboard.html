@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Doctor Review Console</h2>
+      <p class="text-secondary mb-0">
+        {% if doctor %}Dr. {{ doctor.user.display_name }} &middot; {{ doctor.specialization }} ({{ doctor.hospital_affiliation|default:"Academic Medical Center" }}){% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card p-3">
+        <div class="small text-secondary">Registered Patients</div>
+        <div class="fs-3 fw-bold text-primary">{{ stats.total_patients }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-amber p-3">
+        <div class="small text-secondary">Pending Consultations</div>
+        <div class="fs-3 fw-bold text-warning">{{ stats.pending_reviews }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-red p-3">
+        <div class="small text-secondary">High Risk Predictions</div>
+        <div class="fs-3 fw-bold text-danger">{{ stats.high_risk_records }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="hc-card hc-stat-card stat-green p-3">
+        <div class="small text-secondary">Reviewed by You</div>
+        <div class="fs-3 fw-bold text-success">{{ stats.reviewed_by_me }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Consultation Requests -->
+  <div class="hc-card mb-4">
+    <div class="hc-card-header d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0"><i class="bi bi-inbox text-warning me-2"></i>Pending Consultation Queue</h6>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle hc-table mb-0">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Medicine &amp; Daily Dose</th>
+            <th>Risk Tier</th>
+            <th>Patient Note</th>
+            <th>Requested</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in pending_consultations %}
+            <tr>
+              <td>
+                <a href="{% url 'healthcare:doctor_patient_detail' c.patient.id %}" class="fw-semibold text-decoration-none">
+                  {{ c.patient.user.display_name }}
+                </a>
+                <div class="small text-muted">Age {{ c.patient.age }}, {{ c.patient.weight_kg }} kg</div>
+              </td>
+              <td class="small">
+                <strong>{{ c.prediction_record.medicine_name }}</strong><br>
+                {{ c.prediction_record.total_daily_dose_mg }} mg/day
+              </td>
+              <td>
+                {% if c.prediction_record.predicted_risk == 'High' %}
+                  <span class="risk-badge risk-high">High</span>
+                {% elif c.prediction_record.predicted_risk == 'Moderate' %}
+                  <span class="risk-badge risk-moderate">Moderate</span>
+                {% else %}
+                  <span class="risk-badge risk-low">Low</span>
+                {% endif %}
+              </td>
+              <td class="small text-secondary">{{ c.patient_note|default:"No note provided"|truncatechars:60 }}</td>
+              <td class="small">{{ c.created_at|date:"M d, H:i" }}</td>
+              <td>
+                <a href="{% url 'healthcare:doctor_review_prediction' c.prediction_record.id %}" class="btn btn-sm btn-success">
+                  Review &amp; Comment
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-3 text-secondary small">No pending consultation requests at this time.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Prediction History Search -->
+    <div class="col-lg-8">
+      <div class="hc-card">
+        <div class="hc-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h6 class="fw-bold mb-0"><i class="bi bi-activity text-primary me-2"></i>All Patient Prediction History</h6>
+          <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control form-control-sm" placeholder="Search patient or medicine...">
+            <select name="risk" class="form-select form-select-sm" style="width: 130px;">
+              <option value="">All Risks</option>
+              <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High</option>
+              <option value="Moderate" {% if risk_filter == 'Moderate' %}selected{% endif %}>Moderate</option>
+              <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle hc-table mb-0">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Medicine</th>
+                <th>Daily Total</th>
+                <th>Risk</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in recent_predictions %}
+                <tr>
+                  <td>
+                    <a href="{% url 'healthcare:doctor_patient_detail' rec.patient.id %}" class="fw-semibold text-decoration-none">
+                      {{ rec.patient.user.display_name }}
+                    </a>
+                  </td>
+                  <td class="small">{{ rec.medicine_name }}</td>
+                  <td class="small">{{ rec.total_daily_dose_mg }} mg</td>
+                  <td>
+                    {% if rec.predicted_risk == 'High' %}
+                      <span class="risk-badge risk-high">High</span>
+                    {% elif rec.predicted_risk == 'Moderate' %}
+                      <span class="risk-badge risk-moderate">Moderate</span>
+                    {% else %}
+                      <span class="risk-badge risk-low">Low</span>
+                    {% endif %}
+                  </td>
+                  <td class="small text-muted">{{ rec.created_at|date:"M d, Y" }}</td>
+                  <td class="d-flex gap-1">
+                    <a href="{% url 'healthcare:prediction_detail' rec.id %}" class="btn btn-sm btn-outline-primary">Report</a>
+                    <a href="{% url 'healthcare:doctor_review_prediction' rec.id %}" class="btn btn-sm btn-outline-success">Comment</a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-secondary">No prediction records match your filter.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patient Records Directory -->
+    <div class="col-lg-4">
+      <div class="hc-card">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-people text-success me-2"></i>Patient Directory</h6>
+        </div>
+        <div class="list-group list-group-flush">
+          {% for p in patients %}
+            <a href="{% url 'healthcare:doctor_patient_detail' p.id %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">{{ p.user.display_name }}</div>
+                <div class="small text-muted">Age {{ p.age }} &middot; {{ p.weight_kg }} kg</div>
+              </div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill">{{ p.prediction_count }} records</span>
+            </a>
+          {% empty %}
+            <div class="p-3 text-secondary small">No patients registered yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

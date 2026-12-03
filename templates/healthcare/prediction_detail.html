@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result #{{ record.id }} | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Academic Prediction Report #{{ record.id }}</h3>
+      <p class="text-secondary small mb-0">
+        Generated on {{ record.created_at|date:"M d, Y H:i" }} &middot; Model Version: <code>{{ record.model_version }}</code>
+      </p>
+    </div>
+    <div>
+      {% if user.role == 'patient' %}
+        <a href="{% url 'healthcare:patient_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Dashboard</a>
+        <a href="{% url 'healthcare:predict_risk' %}" class="btn btn-primary btn-sm">New Assessment</a>
+      {% elif user.role == 'doctor' %}
+        <a href="{% url 'healthcare:doctor_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Doctor Queue</a>
+        <a href="{% url 'healthcare:doctor_review_prediction' record.id %}" class="btn btn-success btn-sm">Add Doctor Review</a>
+      {% else %}
+        <a href="{% url 'healthcare:admin_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Admin</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Risk Alert Banner -->
+  <div class="alert alert-{{ alert_level }} border-{{ alert_level }} shadow-sm p-4 mb-4">
+    <div class="d-flex align-items-start gap-3">
+      <div class="fs-2">
+        {% if record.predicted_risk == 'High' %}
+          <i class="bi bi-exclamation-octagon-fill"></i>
+        {% elif record.predicted_risk == 'Moderate' %}
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        {% else %}
+          <i class="bi bi-check-circle-fill"></i>
+        {% endif %}
+      </div>
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <h4 class="fw-bold mb-0">{{ alert_headline }}</h4>
+          <span class="badge bg-dark">Confidence: {{ record.confidence_score }}%</span>
+        </div>
+        <p class="mb-2">{{ record.safety_alert_message }}</p>
+        <div class="small fw-semibold">
+          <i class="bi bi-info-circle me-1"></i>{{ disclaimer }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Probability Chart -->
+    <div class="col-lg-5">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Predicted Risk Probabilities</h6>
+        </div>
+        <div class="p-4">
+          <div style="height: 240px;">
+            <canvas id="singlePredictionChart"></canvas>
+          </div>
+          <div class="row text-center mt-3 g-2 small">
+            <div class="col-4">
+              <div class="p-2 rounded bg-success-subtle text-success fw-bold">Low: {{ record.prob_low }}%</div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-warning-subtle text-dark fw-bold">Mod: {{ record.prob_moderate }}%</div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-danger-subtle text-danger fw-bold">High: {{ record.prob_high }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Summary -->
+    <div class="col-lg-7">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-clipboard-data text-success me-2"></i>Evaluated Patient &amp; Dosage Inputs</h6>
+        </div>
+        <div class="p-4">
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <div class="text-secondary">Patient</div>
+              <div class="fw-semibold">{{ record.patient.user.display_name }} ({{ record.age }} yrs, {{ record.weight_kg }} kg)</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-secondary">Medicine</div>
+              <div class="fw-semibold">{{ record.medicine_name }} ({{ record.medicine_category }})</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="text-secondary">Single Dose</div>
+              <div class="fw-semibold">{{ record.dosage_mg }} mg</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="text-secondary">Frequency &amp; Duration</div>
+              <div class="fw-semibold">{{ record.frequency_per_day }}/day for {{ record.duration_days }} days</div>
+            </div>
+            <div class="col-sm-4">
+              <div class="text-secondary">Calculated Daily Total</div>
+              <div class="fw-bold text-primary">{{ record.total_daily_dose_mg }} mg ({{ record.dose_per_kg }} mg/kg)</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-secondary">Concurrent Medications</div>
+              <div class="fw-semibold">{{ record.concurrent_medications_count }}</div>
+            </div>
+            <div class="col-sm-6">
+              <div class="text-secondary">Clinical History Flags</div>
+              <div>
+                {% if record.liver_impairment %}<span class="badge bg-warning text-dark me-1">Liver Impairment</span>{% endif %}
+                {% if record.kidney_impairment %}<span class="badge bg-warning text-dark me-1">Kidney Impairment</span>{% endif %}
+                {% if record.alcohol_use %}<span class="badge bg-info text-dark">Alcohol Use</span>{% endif %}
+                {% if not record.liver_impairment and not record.kidney_impairment and not record.alcohol_use %}
+                  <span class="text-muted">None selected</span>
+                {% endif %}
+              </div>
+            </div>
+            {% if record.medical_history_notes %}
+              <div class="col-12">
+                <div class="text-secondary">Notes</div>
+                <div class="p-2 bg-light rounded border">{{ record.medical_history_notes }}</div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Explanation Factors -->
+  <div class="hc-card mb-4">
+    <div class="hc-card-header">
+      <h6 class="fw-bold mb-0"><i class="bi bi-lightbulb text-warning me-2"></i>Prediction Explanation (Contributing Input Factors)</h6>
+    </div>
+    <div class="p-4">
+      <div class="row g-3">
+        {% for item in record.explanation_json %}
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100 bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="small">{{ item.factor }}</strong>
+                <span class="badge {% if item.impact == 'High' %}bg-danger{% elif item.impact == 'Moderate' %}bg-warning text-dark{% elif item.impact == 'Low' %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ item.impact }}
+                </span>
+              </div>
+              <p class="small text-secondary mb-0">{{ item.detail }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctor Consultations -->
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="hc-card h-100">
+        <div class="hc-card-header">
+          <h6 class="fw-bold mb-0"><i class="bi bi-journal-medical text-primary me-2"></i>Doctor Consultation &amp; Reviews</h6>
+        </div>
+        <div class="p-4 d-grid gap-3">
+          {% for c in consultations %}
+            <div class="border rounded p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold">
+                  {% if c.doctor %}Dr. {{ c.doctor.user.display_name }} ({{ c.doctor.specialization }}){% else %}Pending Doctor Assignment{% endif %}
+                </span>
+                <span class="badge {% if c.status == 'Pending Review' %}bg-warning text-dark{% elif c.status == 'Follow-up Recommended' %}bg-danger{% else %}bg-success{% endif %}">
+                  {{ c.status }}
+                </span>
+              </div>
+              {% if c.patient_note %}
+                <div class="small text-secondary mb-2"><strong>Patient Note:</strong> {{ c.patient_note }}</div>
+              {% endif %}
+              {% if c.doctor_comments %}
+                <div class="small mb-2"><strong>Doctor Comments:</strong> {{ c.doctor_comments }}</div>
+              {% endif %}
+              {% if c.recommendation_summary %}
+                <div class="small text-primary"><strong>Recommendations:</strong> {{ c.recommendation_summary }}</div>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="text-secondary small mb-0">No doctor reviews recorded for this assessment yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    {% if user.role == 'patient' %}
+      <div class="col-lg-5">
+        <div class="hc-card h-100">
+          <div class="hc-card-header">
+            <h6 class="fw-bold mb-0"><i class="bi bi-send-check text-success me-2"></i>Request Doctor Review</h6>
+          </div>
+          <div class="p-4">
+            <form method="post" action="{% url 'healthcare:request_consultation' record.id %}">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">{{ consultation_form.doctor.label }}</label>
+                {{ consultation_form.doctor }}
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">{{ consultation_form.patient_note.label }}</label>
+                {{ consultation_form.patient_note }}
+              </div>
+              <button type="submit" class="btn btn-success w-100">Submit for Doctor Review</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  $(function () {
+    if (typeof Chart !== "undefined" && $("#singlePredictionChart").length) {
+      new Chart(document.getElementById("singlePredictionChart"), {
+        type: "bar",
+        data: {
+          labels: ["Low Risk", "Moderate Risk", "High Risk"],
+          datasets: [{
+            label: "Predicted Probability (%)",
+            data: [{{ record.prob_low }}, {{ record.prob_moderate }}, {{ record.prob_high }}],
+            backgroundColor: ["#198754", "#ffc107", "#dc3545"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, title: { display: true, text: "Probability (%)" } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

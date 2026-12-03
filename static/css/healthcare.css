@@ -1,0 +1,206 @@
+/* ==========================================================================
+   MedGuard AI (Academic) - Modern Healthcare Theme
+   Palette: Professional Blue, Crisp White, and Light Mint Green
+   ========================================================================== */
+
+:root {
+  --hc-primary: #0b5ed7;
+  --hc-primary-dark: #0a3d62;
+  --hc-primary-soft: #eaf2ff;
+  --hc-green: #198754;
+  --hc-green-light: #e6f7ef;
+  --hc-mint: #d1f2e1;
+  --hc-bg: #f4f8fb;
+  --hc-surface: #ffffff;
+  --hc-border: #dce7f3;
+  --hc-text: #1e293b;
+  --hc-muted: #64748b;
+}
+
+body {
+  background-color: var(--hc-bg);
+  color: var(--hc-text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.hc-navbar {
+  background: linear-gradient(135deg, var(--hc-primary-dark) 0%, var(--hc-primary) 100%);
+  box-shadow: 0 4px 16px rgba(10, 61, 98, 0.14);
+}
+
+.hc-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hc-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--hc-green-light);
+  color: var(--hc-green);
+  margin-right: 0.6rem;
+}
+
+/* Disclaimer Ribbon */
+.hc-disclaimer-banner {
+  background: linear-gradient(90deg, #fff8e6 0%, #fffdf5 100%);
+  border-bottom: 1px solid #f5d88c;
+  color: #664d03;
+  font-size: 0.875rem;
+}
+
+/* Hero Section */
+.hc-hero {
+  background: linear-gradient(135deg, #ffffff 0%, var(--hc-primary-soft) 55%, var(--hc-green-light) 100%);
+  border-bottom: 1px solid var(--hc-border);
+  padding: 3.5rem 0;
+}
+
+/* Cards & Surfaces */
+.hc-card {
+  background-color: var(--hc-surface);
+  border: 1px solid var(--hc-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgba(15, 45, 75, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hc-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 45, 75, 0.09);
+}
+
+.hc-card-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--hc-border);
+  padding: 1rem 1.25rem;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+
+.hc-stat-card {
+  border-left: 4px solid var(--hc-primary);
+}
+
+.hc-stat-card.stat-green {
+  border-left-color: var(--hc-green);
+}
+
+.hc-stat-card.stat-amber {
+  border-left-color: #f59e0b;
+}
+
+.hc-stat-card.stat-red {
+  border-left-color: #dc3545;
+}
+
+.hc-icon-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.hc-icon-blue {
+  background-color: var(--hc-primary-soft);
+  color: var(--hc-primary);
+}
+
+.hc-icon-green {
+  background-color: var(--hc-green-light);
+  color: var(--hc-green);
+}
+
+.hc-icon-amber {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.hc-icon-red {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Risk Badges */
+.risk-badge {
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.risk-low {
+  background-color: var(--hc-green-light);
+  color: #0f5132;
+  border: 1px solid #a3cfbb;
+}
+
+.risk-moderate {
+  background-color: #fff3cd;
+  color: #664d03;
+  border: 1px solid #ffe69c;
+}
+
+.risk-high {
+  background-color: #f8d7da;
+  color: #842029;
+  border: 1px solid #f1aeb5;
+}
+
+/* Soft green clinical accent box */
+.hc-mint-box {
+  background-color: var(--hc-green-light);
+  border: 1px solid #bae6cf;
+  border-radius: 12px;
+}
+
+.hc-blue-box {
+  background-color: var(--hc-primary-soft);
+  border: 1px solid #c6dcff;
+  border-radius: 12px;
+}
+
+/* Tables */
+.hc-table thead th {
+  background-color: #f8fbff;
+  color: var(--hc-primary-dark);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--hc-border);
+}
+
+/* Footer */
+.hc-footer {
+  background-color: var(--hc-primary-dark);
+  color: #cbd5e1;
+  font-size: 0.875rem;
+}
+
+.hc-footer a {
+  color: #93c5fd;
+  text-decoration: none;
+}
+
+.hc-footer a:hover {
+  text-decoration: underline;
+}

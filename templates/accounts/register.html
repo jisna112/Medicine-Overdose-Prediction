@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="hc-card p-4 p-md-5">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+          <div>
+            <h3 class="fw-bold mb-1 text-primary">Patient Account Registration</h3>
+            <p class="text-secondary small mb-0">
+              Create your secure account and store baseline medical details for risk prediction history.
+            </p>
+          </div>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Already registered? Sign In</a>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.errors %}
+            <div class="alert alert-danger small">
+              <strong>Please correct the highlighted fields below:</strong>
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <h6 class="text-uppercase text-primary fw-bold small mb-3 border-bottom pb-2">Account Credentials</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Username *</label>
+              {{ form.username }}
+              {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Address *</label>
+              {{ form.email }}
+              {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">First Name *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Last Name *</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Phone</label>
+              {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password *</label>
+              {{ form.password1 }}
+              <div class="form-text small">At least 8 characters; avoid common passwords.</div>
+              {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password *</label>
+              {{ form.password2 }}
+              {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          <h6 class="text-uppercase text-success fw-bold small mb-3 border-bottom pb-2">Baseline Patient Details &amp; Medical History</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Age (years) *</label>
+              {{ form.age }}
+              {% if form.age.errors %}<div class="text-danger small">{{ form.age.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Weight (kg) *</label>
+              {{ form.weight_kg }}
+              {% if form.weight_kg.errors %}<div class="text-danger small">{{ form.weight_kg.errors }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Gender *</label>
+              {{ form.gender }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Blood Group</label>
+              {{ form.blood_group }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Allergies</label>
+              {{ form.allergies }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Chronic Conditions</label>
+              {{ form.chronic_conditions }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Current Medications</label>
+              {{ form.current_medications }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Emergency Contact</label>
+              {{ form.emergency_contact }}
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-4 pt-2">
+              <div class="form-check">
+                {{ form.liver_disease }}
+                <label class="form-check-label" for="{{ form.liver_disease.id_for_label }}">History of liver condition</label>
+              </div>
+              <div class="form-check">
+                {{ form.kidney_disease }}
+                <label class="form-check-label" for="{{ form.kidney_disease.id_for_label }}">History of kidney condition</label>
+              </div>
+              <div class="form-check">
+                {{ form.alcohol_use }}
+                <label class="form-check-label" for="{{ form.alcohol_use.id_for_label }}">Regular alcohol consumption</label>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-check2-circle me-2"></i>Create Patient Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Manage Doctors | MedGuard Academic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Manage Doctors</h3>
+      <p class="text-secondary small mb-0">Verify doctor accounts and provision new doctor logins.</p>
+    </div>
+    <a href="{% url 'healthcare:admin_dashboard' %}" class="btn btn-outline-primary btn-sm">Back to Overview</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="hc-card">
+        <div class="hc-card-header d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold mb-0">Registered Doctors</h6>
+          <input type="text" id="liveTableSearch" class="form-control form-control-sm w-50" placeholder="Filter doctors...">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle hc-table mb-0">
+            <thead>
+              <tr>
+                <th>Doctor</th>
+                <th>Specialization</th>
+                <th>License</th>
+                <th>Verified</th>
+                <th>Account</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in doctors %}
+                <tr class="filterable-row">
+                  <td>
+                    <div class="fw-semibold">Dr. {{ d.user.display_name }}</div>
+                    <div class="small text-muted">@{{ d.user.username }}</div>
+                  </td>
+                  <td class="small">{{ d.specialization }}</td>
+                  <td class="small"><code>{{ d.license_number }}</code></td>
+                  <td>
+                    {% if d.is_verified %}
+                      <span class="badge bg-success-subtle text-success">Verified</span>
+                    {% else %}
+                      <span class="badge bg-warning-subtle text-dark">Pending</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if d.user.is_active %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="d-flex gap-1">
+                    <form method="post" action="{% url 'healthcare:admin_toggle_doctor_verify' d.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-primary">
+                        {% if d.is_verified %}Unverify{% else %}Verify{% endif %}
+                      </button>
+                    </form>
+                    <form method="post" action="{% url 'healthcare:admin_toggle_user' d.user.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm {% if d.user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                        {% if d.user.is_active %}Disable{% else %}Enable{% endif %}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-secondary">No doctors created yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="hc-card p-4">
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-plus me-2"></i>Add New Doctor Account</h6>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.errors %}
+            <div class="alert alert-danger small">{{ form.errors }}</div>
+          {% endif %}
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label small fw-semibold">Username *</label>{{ form.username }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Email *</label>{{ form.email }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">First Name *</label>{{ form.first_name }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Last Name *</label>{{ form.last_name }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Specialization *</label>{{ form.specialization }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">License # *</label>{{ form.license_number }}</div>
+            <div class="col-8"><label class="form-label small fw-semibold">Hospital / Clinic</label>{{ form.hospital_affiliation }}</div>
+            <div class="col-4"><label class="form-label small fw-semibold">Years Exp.</label>{{ form.years_experience }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Password *</label>{{ form.password1 }}</div>
+            <div class="col-6"><label class="form-label small fw-semibold">Confirm *</label>{{ form.password2 }}</div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-3">Create Doctor Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
